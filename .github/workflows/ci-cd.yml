@@ -1,0 +1,73 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Build, Lint & Verify Dataset
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest ruff
+
+      - name: Syntax check (compileall)
+        run: python -m compileall -q app.py src
+
+      - name: Lint check (ruff, non-blocking)
+        continue-on-error: true
+        run: ruff check app.py src
+
+      - name: Verify Hackathon dataset and Knowledge Base files
+        run: |
+          python - <<'EOF'
+          from pathlib import Path
+          import sys
+
+          required_files = [
+              "Hackathon/orders.csv",
+              "Hackathon/products.csv",
+              "Hackathon/reviews.csv",
+              "Hackathon/Knowledge_Base/Billing_Policy.txt",
+              "Hackathon/Knowledge_Base/Delivery_Policy.txt",
+              "Hackathon/Knowledge_Base/Order_Fulfillment.txt",
+              "Hackathon/Knowledge_Base/Product_Catalog.txt",
+              "Hackathon/Knowledge_Base/Return_Policy.txt",
+              "Hackathon/Knowledge_Base/Warranty_Policy.txt",
+          ]
+
+          missing = [f for f in required_files if not Path(f).is_file()]
+          if missing:
+              print("Missing required dataset files:", missing)
+              sys.exit(1)
+
+          print(f"Verified all {len(required_files)} required Hackathon files exist.")
+          EOF
+
+      - name: Run unit tests (if tests/ exists)
+        run: |
+          if [ -d "tests" ]; then
+            pytest -q
+          else
+            echo "No tests/ directory found — skipping pytest."
+          fi
