@@ -2,6 +2,12 @@
 
 A production-ready, deployable **Multi-Agent Retail Intelligence Platform** built with **Python, Streamlit, ChromaDB, SentenceTransformers, Groq API, Pandas, and Plotly** on the local `Hackathon/` retail dataset.
 
+## 🌐 Live Demo
+
+- **Streamlit App:** [Open Retail Intelligence Dashboard](https://retail-ai-hackathon-bcwahenqiqxcjsa8xbuut8.streamlit.app/)  
+  `https://retail-ai-hackathon-bcwahenqiqxcjsa8xbuut8.streamlit.app/`
+- **GitHub Repository:** [rabia537193-gif/retail-ai-hackathon](https://github.com/rabia537193-gif/retail-ai-hackathon)
+
 ## 🏗️ Architecture
 
 ```mermaid
